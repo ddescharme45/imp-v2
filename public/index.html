@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Imp v2 Browser</title>
+    <title>Imp v3 - Bypass</title>
     <style>
         :root {
             --bg-color: #1a1a1a;
@@ -22,7 +22,6 @@
             overflow: hidden;
         }
 
-        /* Sidebar */
         .sidebar {
             width: 60px;
             background-color: var(--sidebar-bg);
@@ -48,14 +47,12 @@
             background-color: #444;
         }
 
-        /* Main Content */
         .main-content {
             flex-grow: 1;
             display: flex;
             flex-direction: column;
         }
 
-        /* Top Bar */
         .top-bar {
             height: 40px;
             background-color: #333;
@@ -85,7 +82,6 @@
             margin-left: 10px;
         }
 
-        /* Browser Frame */
         .browser-frame-container {
             flex-grow: 1;
             position: relative;
@@ -98,7 +94,6 @@
             border: none;
         }
 
-        /* Loading Overlay */
         .loading {
             position: absolute;
             top: 50%;
@@ -108,105 +103,24 @@
             color: #333;
             display: none;
         }
+        
+        .error-msg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            color: red;
+            display: none;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
 
-    <!-- Sidebar -->
     <div class="sidebar">
         <button class="nav-btn" onclick="loadShortcut('games')">🎮</button>
         <button class="nav-btn" onclick="loadShortcut('apps')">📱</button>
         <button class="nav-btn" onclick="loadShortcut('music')">🎵</button>
         <button class="nav-btn" onclick="loadShortcut('ai')">🤖</button>
-        <button class="nav-btn" onclick="loadShortcut('settings')">⚙️</button>
-    </div>
-
-    <!-- Main Area -->
-    <div class="main-content">
-        <!-- Top Bar -->
-        <div class="top-bar">
-            <input type="text" id="urlInput" class="url-input" placeholder="Enter URL (e.g., youtube.com)" value="">
-            <button class="go-btn" onclick="navigate()">Go</button>
-        </div>
-
-        <!-- Browser View -->
-        <div class="browser-frame-container">
-            <div id="loader" class="loading">Loading...</div>
-            <iframe id="browserFrame"></iframe>
-        </div>
-    </div>
-
-    <script>
-        const frame = document.getElementById('browserFrame');
-        const loader = document.getElementById('loader');
-        const urlInput = document.getElementById('urlInput');
-
-        // Load default page
-        window.onload = function() {
-            loadPage('https://www.google.com');
-        };
-
-        function navigate() {
-            let url = urlInput.value.trim();
-            if (!url) return;
-            
-            // Ensure protocol
-            if (!url.startsWith('http')) {
-                url = 'https://' + url;
-            }
-            
-            loadPage(url);
-        }
-
-        function loadPage(url) {
-            // Show loader
-            loader.style.display = 'block';
-            
-            // Update input box
-            urlInput.value = url;
-
-            // Use the PROXY endpoint
-            // We encode the URL to handle special characters safely
-            const proxyUrl = `/proxy?url=${encodeURIComponent(url)}`;
-            
-            // Set iframe src to our proxy
-            frame.src = proxyUrl;
-
-            // Hide loader when iframe loads (note: this triggers when the proxy responds)
-            frame.onload = function() {
-                loader.style.display = 'none';
-            };
-        }
-
-        // Shortcut handlers
-        function loadShortcut(type) {
-            let url = '';
-            switch(type) {
-                case 'games':
-                    url = 'https://poki.com';
-                    break;
-                case 'apps':
-                    url = 'https://chrome.google.com/webstore';
-                    break;
-                case 'music':
-                    url = 'https://spotify.com';
-                    break;
-                case 'ai':
-                    url = 'https://bard.google.com';
-                    break;
-                case 'settings':
-                    alert('Settings would go here.');
-                    return;
-            }
-            loadPage(url);
-        }
-
-        // Allow Enter key in input
-        urlInput.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                navigate();
-            }
-        });
-    </script>
-</body>
-</html>
+        <button class="nav-btn" onclick="loadShortcut('settings
