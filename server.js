@@ -3,7 +3,6 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// 1. Built-in Web Proxy Route (Loads external sites under your single link)
 app.use('/proxy', (req, res, next) => {
   const targetUrl = req.query.url;
   if (!targetUrl) return res.status(400).send('Missing URL');
@@ -18,7 +17,6 @@ app.use('/proxy', (req, res, next) => {
   })(req, res, next);
 });
 
-// 2. Complete Imp v2 Single-Link Browser UI
 const htmlUI = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -77,9 +75,9 @@ const htmlUI = `<!DOCTYPE html>
   .shortcut span { font-size: 11px; color: #a1a1aa; }
   iframe { width: 100%; height: 100%; border: none; background: #fff; }
   .app-panel { flex: 1; padding: 32px; overflow-y: auto; background: #121215; display: flex; flex-direction: column; align-items: center; }
-  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; width: 100%; max-width: 720px; margin-top: 16px; }
-  .card { background: #1c1c21; border: 1px solid #2c2c34; border-radius: 12px; padding: 20px; cursor: pointer; text-align: center; }
-  .card:hover { border-color: #52525b; background: #232329; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; width: 100%; max-width: 820px; margin-top: 20px; }
+  .card { background: #1c1c21; border: 1px solid #2c2c34; border-radius: 14px; padding: 22px 14px; cursor: pointer; text-align: center; transition: 0.15s; }
+  .card:hover { border-color: #71717a; background: #27272e; transform: translateY(-2px); }
 </style>
 </head>
 <body>
@@ -149,19 +147,16 @@ const htmlUI = `<!DOCTYPE html>
   }
 
   function getHomeHTML(tabId) {
-    return \`<div class="home-screen">
-      <div class="logo">Imp v2</div>
-      <div class="search-box">
-        <input type="text" placeholder="Search or enter address..." onkeydown="if(event.key==='Enter') navigate('\${tabId}', this.value)">
-      </div>
-      <div class="shortcuts">
-        <div class="shortcut" onclick="openApp('\${tabId}', 'games')"><div class="shortcut-icon">🎮</div><span>Games</span></div>
-        <div class="shortcut" onclick="openApp('\${tabId}', 'apps')"><div class="shortcut-icon">⊞</div><span>Apps</span></div>
-        <div class="shortcut" onclick="openApp('\${tabId}', 'music')"><div class="shortcut-icon">♫</div><span>Music</span></div>
-        <div class="shortcut" onclick="openApp('\${tabId}', 'ai')"><div class="shortcut-icon">🤖</div><span>AI</span></div>
-        <div class="shortcut" onclick="openApp('\${tabId}', 'settings')"><div class="shortcut-icon">⚙</div><span>Settings</span></div>
-      </div>
-    </div>\`;
+    return '<div class="home-screen">' +
+      '<div class="logo">Imp v2</div>' +
+      '<div class="search-box"><input type="text" placeholder="Search or enter address..." onkeydown="if(event.key===\\'Enter\\') navigate(\\'' + tabId + '\\', this.value)"></div>' +
+      '<div class="shortcuts">' +
+        '<div class="shortcut" onclick="openApp(\\'' + tabId + '\\', \\'games\\')"><div class="shortcut-icon">🎮</div><span>Games</span></div>' +
+        '<div class="shortcut" onclick="openApp(\\'' + tabId + '\\', \\'apps\\')"><div class="shortcut-icon">⊞</div><span>Apps</span></div>' +
+        '<div class="shortcut" onclick="openApp(\\'' + tabId + '\\', \\'music\\')"><div class="shortcut-icon">♫</div><span>Music</span></div>' +
+        '<div class="shortcut" onclick="openApp(\\'' + tabId + '\\', \\'ai\\')"><div class="shortcut-icon">🤖</div><span>AI</span></div>' +
+        '<div class="shortcut" onclick="openApp(\\'' + tabId + '\\', \\'settings\\')"><div class="shortcut-icon">⚙</div><span>Settings</span></div>' +
+      '</div></div>';
   }
 
   function goHome() {
@@ -172,7 +167,7 @@ const htmlUI = `<!DOCTYPE html>
   }
 
   function reloadTab() {
-    const iframe = document.querySelector(\`#\${activeTabId} iframe\`);
+    const iframe = document.querySelector('#' + activeTabId + ' iframe');
     if (iframe) iframe.src = iframe.src;
   }
 
@@ -182,7 +177,7 @@ const htmlUI = `<!DOCTYPE html>
     let url = q.startsWith('http') ? q : (q.includes('.') && !q.includes(' ') ? 'https://' + q : 'https://duckduckgo.com' + encodeURIComponent(q));
     tabs.find(t => t.id === tabId).url = url;
     if (tabId === activeTabId) document.getElementById('topUrlInput').value = url;
-    document.getElementById(tabId).innerHTML = \`<iframe src="/proxy?url=\${encodeURIComponent(url)}"></iframe>\`;
+    document.getElementById(tabId).innerHTML = '<iframe src="/proxy?url=' + encodeURIComponent(url) + '"></iframe>';
   }
 
   function openApp(tabId, app) {
@@ -190,9 +185,28 @@ const htmlUI = `<!DOCTYPE html>
     tabs.find(t => t.id === tabId).url = 'imp://' + app;
     if (tabId === activeTabId) document.getElementById('topUrlInput').value = 'imp://' + app;
     const menus = {
-      games: '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://play2048.co\\')"><h3>2048</h3></div><div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://hextris.io\\')"><h3>Hextris</h3></div>',
-      apps: '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://photopea.com\\')"><h3>Photopea</h3></div><div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://excalidraw.com\\')"><h3>Excalidraw</h3></div>',
-      music: '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://audiomack.com\\')"><h3>Audiomack</h3></div>',
-      ai: '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://duck.ai\\')"><h3>Duck.ai</h3></div>',
-      settings: '<div class="card" onclick="document.title=\\'Google Docs\\'"><h3>Cloak Tab as Google Docs</h3></div>'
+      games: '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://play2048.co\\')"><h3>2048</h3></div>' +
+             '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://hextris.io\\')"><h3>Hextris</h3></div>' +
+             '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://slowroads.io\\')"><h3>Slow Roads</h3></div>' +
+             '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://poki.com\\')"><h3>Poki</h3></div>',
+      apps: '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://youtube.com\\')"><h3>YouTube</h3></div>' +
+            '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://tiktok.com\\')"><h3>TikTok</h3></div>' +
+            '<div class="card" onclick="navigate(\\''+tabId+'\\', \\'https://discord.com\\')"><h3>Discord</h3></div>' +
+            '<div class="card" onclick="navigate(\''+tabId+'\', \'https://reddit.com\')"><h3>Reddit</h3></div>' +
+            '<div class="card" onclick="navigate(\''+tabId+'\', \'https://coolmathgames.com\')"><h3>Coolmath</h3></div>' +
+            '<div class="card" onclick="navigate(\''+tabId+'\', \'https://crazygames.com\')"><h3>CrazyGames</h3></div>',
+      music: '<div class="card" onclick="navigate(\''+tabId+'\', \'https://soundcloud.com\')"><h3>SoundCloud</h3></div>' +
+             '<div class="card" onclick="navigate(\''+tabId+'\', \'https://audiomack.com\')"><h3>Audiomack</h3></div>',
+      ai: '<div class="card" onclick="navigate(\''+tabId+'\', \'https://duck.ai\')"><h3>Duck.ai</h3></div>',
+      settings: '<div class="card" onclick="document.title=\'Google Docs\'"><h3>Cloak Tab as Google Docs</h3></div>'
     };
+    view.innerHTML = '<div class="app-panel"><h2>' + app.toUpperCase() + '</h2><div class="card-grid">' + menus[app] + '</div></div>';
+  }
+
+  createTab();
+</script>
+</body>
+</html>`;
+
+app.get('/', (req, res) => res.send(htmlUI));
+app.listen(PORT, () => console.log('Imp v2 running on port ' + PORT));
