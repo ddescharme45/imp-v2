@@ -3,68 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Imp v5 Browser</title>
+    <title>Unblocked Browser</title>
     <style>
-        body { margin: 0; padding: 0; font-family: sans-serif; }
+        body { margin: 0; padding: 0; font-family: sans-serif; background: #000; }
         .toolbar {
             display: flex;
             gap: 10px;
             padding: 10px;
-            background: #f0f0f0;
-            border-bottom: 1px solid #ccc;
+            background: #222;
+            border-bottom: 1px solid #444;
         }
         input[type="text"] {
             flex: 1;
-            padding: 5px;
+            padding: 10px;
             font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #555;
         }
         button {
-            padding: 5px 15px;
+            padding: 10px 20px;
             font-size: 16px;
             cursor: pointer;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
         }
+        button:hover { background: #0056b3; }
         iframe {
             width: 100%;
-            height: calc(100vh - 50px);
+            height: calc(100vh - 60px);
             border: none;
             display: block;
         }
-        /* Error overlay inside the iframe */
-        .error-box {
+        .loading {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: white;
-            border: 2px solid red;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 18px;
-            color: red;
-            display: none; /* Hidden by default */
-            z-index: 9999;
+            color: white;
+            font-size: 24px;
+            display: none;
         }
     </style>
 </head>
 <body>
     <div class="toolbar">
-        <input type="text" id="urlInput" placeholder="Enter URL (e.g., https://example.com)" value="">
+        <input type="text" id="urlInput" placeholder="Enter URL (e.g., youtube.com)" value="">
         <button onclick="loadPage()">Go</button>
     </div>
     
+    <div id="loading" class="loading">Loading...</div>
     <iframe id="browserFrame"></iframe>
-    
-    <!-- Error box that will appear inside the iframe if fetch fails -->
-    <div id="errorBox" class="error-box">
-        <strong>Error Loading Page</strong><br>
-        <span id="errorMessage"></span>
-    </div>
 
     <script>
         const frame = document.getElementById('browserFrame');
-        const errorBox = document.getElementById('errorBox');
-        const errorMessage = document.getElementById('errorMessage');
+        const loading = document.getElementById('loading');
 
         async function loadPage() {
             let url = document.getElementById('urlInput').value;
@@ -75,13 +69,12 @@
                 url = 'https://' + url;
             }
 
-            // Clear previous content and error
-            errorBox.style.display = 'none';
+            loading.style.display = 'block';
             frame.srcdoc = ''; 
 
             try {
-                // Try AllOrigins first
-                const apiUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                // Try corsproxy.io first (often better for videos)
+                const apiUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
                 
                 const response = await fetch(apiUrl, {
                     headers: {
@@ -90,22 +83,21 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    throw new Error(`HTTP ${response.status}`);
                 }
 
                 const html = await response.text();
-                
-                // Write HTML into the iframe
                 frame.srcdoc = html;
 
             } catch (error) {
-                // Show error inside the iframe
-                errorBox.style.display = 'block';
-                errorMessage.innerText = error.message;
+                console.error('Fetch failed:', error);
+                // Fallback: Just open the URL in the iframe directly (might be blocked by iBoss)
+                frame.src = url;
+            } finally {
+                loading.style.display = 'none';
             }
         }
 
-        // Allow pressing Enter in the input
         document.getElementById('urlInput').addEventListener('keypress', function (e) {
             if (e.key === 'Enter') {
                 loadPage();
