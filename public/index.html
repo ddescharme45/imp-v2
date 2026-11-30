@@ -36,14 +36,16 @@
             border: none;
             display: block;
         }
-        .loading {
+        .status {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.8);
             color: white;
-            font-size: 24px;
-            display: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 1000;
         }
     </style>
 </head>
@@ -53,12 +55,12 @@
         <button onclick="loadPage()">Go</button>
     </div>
     
-    <div id="loading" class="loading">Loading...</div>
+    <div id="status" class="status">Ready</div>
     <iframe id="browserFrame"></iframe>
 
     <script>
         const frame = document.getElementById('browserFrame');
-        const loading = document.getElementById('loading');
+        const status = document.getElementById('status');
 
         async function loadPage() {
             let url = document.getElementById('urlInput').value;
@@ -69,17 +71,18 @@
                 url = 'https://' + url;
             }
 
-            loading.style.display = 'block';
+            status.innerText = 'Loading...';
             frame.srcdoc = ''; 
 
             try {
-                // Try corsproxy.io first (often better for videos)
-                const apiUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
+                // Try AllOrigins first (more reliable for general sites)
+                const apiUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
                 
                 const response = await fetch(apiUrl, {
                     headers: {
                         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                    }
+                    },
+                    signal: AbortSignal.timeout(5000) // Timeout after 5 seconds
                 });
 
                 if (!response.ok) {
@@ -87,14 +90,27 @@
                 }
 
                 const html = await response.text();
+                
+                // Check if the response is actually HTML
+                if (!html.includes('<html') && !html.includes('<!DOCTYPE')) {
+                    throw new Error('Invalid response format');
+                }
+
                 frame.srcdoc = html;
+                status.innerText = 'Loaded';
 
             } catch (error) {
-                console.error('Fetch failed:', error);
-                // Fallback: Just open the URL in the iframe directly (might be blocked by iBoss)
-                frame.src = url;
-            } finally {
-                loading.style.display = 'none';
+                console.error('Proxy failed:', error);
+                status.innerText = 'Proxy Failed. Trying Direct...';
+                
+                // Fallback: Try loading directly in the iframe
+                // This might be blocked by iBoss, but it's worth trying
+                try {
+                    frame.src = url;
+                    status.innerText = 'Direct Load Attempted';
+                } catch (e) {
+                    status.innerText = 'Error: ' + error.message;
+                }
             }
         }
 
