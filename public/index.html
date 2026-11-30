@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Imp v4 Browser</title>
+    <title>Imp v5 Browser</title>
     <style>
         body { margin: 0; padding: 0; font-family: sans-serif; }
         .toolbar {
@@ -25,23 +25,25 @@
         }
         iframe {
             width: 100%;
-            height: calc(100vh - 50px); /* Full height minus toolbar */
+            height: calc(100vh - 50px);
             border: none;
             display: block;
         }
-        /* Debug overlay for errors */
-        .debug-overlay {
+        /* Error overlay inside the iframe */
+        .error-box {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(255, 255, 255, 0.9);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 2px solid red;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
             color: red;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            font-weight: bold;
-            z-index: 1000;
             display: none; /* Hidden by default */
+            z-index: 9999;
         }
     </style>
 </head>
@@ -51,15 +53,18 @@
         <button onclick="loadPage()">Go</button>
     </div>
     
-    <!-- The iframe where content loads -->
     <iframe id="browserFrame"></iframe>
     
-    <!-- Debug overlay to show errors inside the iframe -->
-    <div id="errorOverlay" class="debug-overlay"></div>
+    <!-- Error box that will appear inside the iframe if fetch fails -->
+    <div id="errorBox" class="error-box">
+        <strong>Error Loading Page</strong><br>
+        <span id="errorMessage"></span>
+    </div>
 
     <script>
         const frame = document.getElementById('browserFrame');
-        const errorOverlay = document.getElementById('errorOverlay');
+        const errorBox = document.getElementById('errorBox');
+        const errorMessage = document.getElementById('errorMessage');
 
         async function loadPage() {
             let url = document.getElementById('urlInput').value;
@@ -70,15 +75,13 @@
                 url = 'https://' + url;
             }
 
-            // Clear previous content
-            errorOverlay.style.display = 'none';
-            frame.src = ''; // Clear iframe
-            
+            // Clear previous content and error
+            errorBox.style.display = 'none';
+            frame.srcdoc = ''; 
+
             try {
-                // Use AllOrigins API
+                // Try AllOrigins first
                 const apiUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-                
-                console.log('Fetching from:', apiUrl);
                 
                 const response = await fetch(apiUrl, {
                     headers: {
@@ -87,21 +90,18 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error(`HTTP Error: ${response.status}`);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
 
                 const html = await response.text();
                 
-                // Write directly into the iframe's document
+                // Write HTML into the iframe
                 frame.srcdoc = html;
-                
-                console.log('Success! Loaded', html.length, 'bytes.');
 
             } catch (error) {
-                console.error('Fetch failed:', error);
                 // Show error inside the iframe
-                errorOverlay.style.display = 'flex';
-                errorOverlay.innerText = 'Error: ' + error.message;
+                errorBox.style.display = 'block';
+                errorMessage.innerText = error.message;
             }
         }
 
