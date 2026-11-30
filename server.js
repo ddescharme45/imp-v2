@@ -1,14 +1,15 @@
 const express = require('express');
-const path = require('path');
 const axios = require('axios');
-
+const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Serve static files from the 'public' folder
+// Middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Proxy Route
+// Proxy Route - This handles the unblocking
 app.get('/proxy', async (req, res) => {
     const targetUrl = req.query.url;
 
@@ -27,11 +28,16 @@ app.get('/proxy', async (req, res) => {
         // Send the HTML back to the client
         res.send(response.data);
     } catch (error) {
-        console.error(`Error fetching ${targetUrl}:`, error.message);
-        res.status(500).send(`Error loading page: ${error.message}`);
+        console.error(`Proxy error for ${targetUrl}:`, error.message);
+        res.status(500).send(`Error fetching ${targetUrl}. Note: Some sites block proxies.`);
     }
 });
 
+// Serve the main interface
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+    console.log(`Server running on http://localhost:${PORT}`);
 });
